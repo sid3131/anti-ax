@@ -37,15 +37,15 @@ To change it, edit the `GetEntData` call in `plugin.sp` and recompile.
 
 ## Compile
 
-You need the SourceMod compiler (`spcomp`). `plugin.sp` includes four files:
-
-- `sourcemod` and `sdktools`, which come with SourceMod
-- `scp` and `csgo_colors`, which are third-party and must be added to
-  `addons/sourcemod/scripting/include`
+You need the SourceMod compiler (`spcomp`). `plugin.sp` includes `sourcemod` and `sdktools`, which
+come with SourceMod. The `scp` and `csgo_colors` includes from earlier versions were unused and have
+been removed.
 
 ```
 spcomp plugin.sp -o anti-ax.smx
 ```
+
+Compiled with SourcePawn 1.11.0.6929 (the SourceMod 1.11 compiler).
 
 ## Install
 

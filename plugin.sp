@@ -1,7 +1,5 @@
-#include <sourcemod> 
-#include <sdktools> 
-#include <scp> 
-#include <csgo_colors>
+#include <sourcemod>
+#include <sdktools>
 
 #define PLUGIN_NAME        "Anti DT Fix"
 #define PLUGIN_VERSION    "0.0.1"
