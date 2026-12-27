@@ -8,7 +8,7 @@ public Plugin myinfo =
     name        = PLUGIN_NAME,
     author        = "Sid",
     version        = PLUGIN_VERSION,
-    url            = "spreadhvh:discord.gg/Z67GFxXn"
+    url            = "https://github.com/sid3131/anti-ax/issues"
 }
 
 // Register player spawn event hook and command listener

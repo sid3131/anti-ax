@@ -28,7 +28,7 @@ Checked in IDA against the Linux `csgo_legacy` server (`csgo/bin/server.so`, ELF
   `player + 3288` (0xCD8); when it is 0 it skips the lag compensation path for that player.
 
 So `GetEntData(client, 0xCD8, 1)` reads `m_bLagCompensation`, the byte the game sets from
-`cl_lagcompensation`. This comes from reading the binaries; it has not been tested on a live server.
+`cl_lagcompensation`. This comes from reading the binaries, and has been tested on a live server.
 
 The Windows `csgo_legacy` `server.dll` (same CS:GO 1.38.8.1 build, MD5
 `8048019154549052cb6dc057b76f6a85`) has the same fields at a different offset:
@@ -62,7 +62,7 @@ There are no settings.
 
 ## Author
 
-Sid, [spreadhvh Discord](https://discord.gg/Z67GFxXn)
+Sid. For questions or bugs, [open an issue](https://github.com/sid3131/anti-ax/issues).
 
 ## License
 
