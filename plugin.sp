@@ -23,9 +23,9 @@ void Check(int client){
     if(GetClientTeam(client) == 0)
         return;
 
-    // CBasePlayer::m_bLagCompensation (csgo_legacy server.dll, next to m_bPredictWeapons at 0xCC1).
+    // CBasePlayer::m_bLagCompensation on Linux (csgo_legacy server.so; Windows server.dll is 0xCC0).
     // Set from the client's cl_lagcompensation convar; checked by CLagCompensationManager.
-    if ( GetEntData( client, 0xCC0, 1 ) == 0 ) {
+    if ( GetEntData( client, 0xCD8, 1 ) == 0 ) {
         KickClient(client, "Set cl_lagcompensation to 1");
     }
 }

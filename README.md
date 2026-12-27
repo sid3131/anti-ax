@@ -13,27 +13,30 @@ Players who are not on a team yet are skipped. Spectators are not: they are chec
 
 ## Why it works
 
-Checked in IDA against the `csgo_legacy` `server.dll` (Windows, the February 2024 build, MD5
-`8048019154549052cb6dc057b76f6a85`):
+Checked in IDA against the Linux `csgo_legacy` server (`csgo/bin/server.so`, ELF 32-bit, CS:GO
+1.38.8.1, ServerVersion 1575, MD5 `eed0cfdec26dac57a5e8ede4a67b83ab`):
 
-- The `CBasePlayer` datamap registers `m_bLagCompensation` at offset `0xCC0` (3264), right before
-  `m_bPredictWeapons` at `0xCC1`. The entries are written by the datamap init function at
-  `0x103218F0` in `server.dll`.
-- A player-update function at `0x102A6670` looks up the client convars `cl_lagcompensation` and
-  `cl_predictweapons` and stores them in the bytes at `player + 0xCC0` and `player + 0xCC1`, then
+- The `CBasePlayer` datamap table at `0x16FE280` lists `m_bLagCompensation` at offset `0xCD8`
+  (3288), followed by `m_bPredictWeapons` at `0xCD9`.
+- The player-update function at `0x701C90` looks up the client convars `cl_lagcompensation` and
+  `cl_predictweapons` and writes them to the bytes at `player + 0xCD8` and `player + 0xCD9`, then
   copies them to observers.
-- `CLagCompensationManager::StartLagCompensation` (`0x1033AA30`) checks the byte at
-  `player + 0x3264`; when it is 0 it skips the lag compensation path for that player.
+- `CLagCompensationManager::StartLagCompensation` (`0x7E04F0`) checks the byte at
+  `player + 3288` (0xCD8); when it is 0 it skips the lag compensation path for that player.
 
-So `GetEntData(client, 0xCC0, 1) == 0` reads exactly `m_bLagCompensation`, the same byte the game
+So `GetEntData(client, 0xCD8, 1) == 0` reads exactly `m_bLagCompensation`, the same byte the game
 sets from `cl_lagcompensation 0`.
+
+The Windows `csgo_legacy` `server.dll` (same CS:GO 1.38.8.1 build, MD5
+`8048019154549052cb6dc057b76f6a85`) has the same fields at a different offset:
+`m_bLagCompensation` at `0xCC0` (3264) and `m_bPredictWeapons` at `0xCC1`, set by the
+player-update function at `0x102A6670` and checked by `CLagCompensationManager::StartLagCompensation`
+at `0x1033AA30`.
 
 ## Offset
 
-`0xCC0` is for the Windows `csgo_legacy` `server.dll` (`steamapps/common/csgo legacy/csgo/bin/server.dll`).
-The plugin used `0xCD8` in 2023; that is 24 bytes off for this build. If you run Linux
-`server_srv.so`, check the offset with the same datamap method before using the plugin live.
-To change it, edit the `GetEntData` call in `plugin.sp` and recompile.
+`0xCD8` is for the Linux `csgo_legacy` `server.so`. On Windows `server.dll` it is `0xCC0`.
+If you change it, edit the `GetEntData` call in `plugin.sp` and recompile.
 
 ## Compile
 
