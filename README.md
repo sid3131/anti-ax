@@ -11,12 +11,29 @@ The plugin reads the player's `m_bLagcompensation` value when they spawn and whe
 Players who are not on a team yet are skipped. Spectators are not: they are checked when they use
 `jointeam`.
 
-## Check the offset first
+## Why it works
 
-The plugin reads `m_bLagcompensation` from a fixed offset, `0xCD8`, set in April 2023. If the offset
-is wrong for your server build, the plugin reads unrelated memory and can kick the wrong players.
-Test it on your own server before using it live, and again after game updates. To change the offset,
-edit the `GetEntData` call in `plugin.sp` and recompile.
+Checked in IDA against the `csgo_legacy` `server.dll` (Windows, the February 2024 build, MD5
+`8048019154549052cb6dc057b76f6a85`):
+
+- The `CBasePlayer` datamap registers `m_bLagCompensation` at offset `0xCC0` (3264), right before
+  `m_bPredictWeapons` at `0xCC1`. The entries are written by the datamap init function at
+  `0x103218F0` in `server.dll`.
+- A player-update function at `0x102A6670` looks up the client convars `cl_lagcompensation` and
+  `cl_predictweapons` and stores them in the bytes at `player + 0xCC0` and `player + 0xCC1`, then
+  copies them to observers.
+- `CLagCompensationManager::StartLagCompensation` (`0x1033AA30`) checks the byte at
+  `player + 0x3264`; when it is 0 it skips the lag compensation path for that player.
+
+So `GetEntData(client, 0xCC0, 1) == 0` reads exactly `m_bLagCompensation`, the same byte the game
+sets from `cl_lagcompensation 0`.
+
+## Offset
+
+`0xCC0` is for the Windows `csgo_legacy` `server.dll` (`steamapps/common/csgo legacy/csgo/bin/server.dll`).
+The plugin used `0xCD8` in 2023; that is 24 bytes off for this build. If you run Linux
+`server_srv.so`, check the offset with the same datamap method before using the plugin live.
+To change it, edit the `GetEntData` call in `plugin.sp` and recompile.
 
 ## Compile
 
